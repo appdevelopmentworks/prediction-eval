@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: #0b0e14;
+  color: #e6e9ef;
+}
+
+@layer components {
+  .btn {
+    @apply rounded-md border border-border bg-bg px-4 py-2 text-sm transition-colors hover:border-up disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply border-up/60 bg-up/10 text-up hover:bg-up/20;
+  }
+  .chip {
+    @apply rounded-full border border-border bg-bg px-3 py-1 text-xs text-muted transition-colors hover:border-up hover:text-[#e6e9ef];
+  }
+  .chip-on {
+    @apply border-up bg-up/15 text-up;
+  }
+  .label {
+    @apply mb-1 block text-xs text-muted;
+  }
+  .input {
+    @apply w-full rounded-md border border-border bg-bg px-2 py-1.5 text-sm outline-none focus:border-up;
+  }
+  .th {
+    @apply px-2 py-2 font-medium;
+  }
+  .td {
+    @apply px-2 py-1.5;
+  }
+}

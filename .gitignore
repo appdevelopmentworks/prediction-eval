@@ -1,0 +1,41 @@
+# ===== Node / Next.js =====
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# ===== Rust / Tauri =====
+src-tauri/target/
+# Tauri がビルド時に生成(スキーマ等)。コミット不要。
+src-tauri/gen/
+**/*.rs.bk
+
+# ===== ローカルデータ / キャッシュ =====
+# 価格キャッシュや結果 DB(アプリデータ領域に作られるが念のため)
+*.db
+*.sqlite
+*.sqlite3
+
+# 利用者の入力データ(予想CSV等)は push しない。フォルダ構造だけ残す。
+/data/*
+!/data/.gitkeep
+!/data/README.md
+
+# ===== Env =====
+.env
+.env.*
+!.env.example
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Editor =====
+.idea/
+.vscode/*
+!.vscode/extensions.json

@@ -1,0 +1,39 @@
+[package]
+name = "prediction-eval"
+version = "0.1.0"
+description = "株価方向予想の評価デスクトップアプリ"
+authors = ["prediction-eval"]
+edition = "2021"
+rust-version = "1.77"
+
+# Windows で binary と lib のクレート名が衝突しないよう lib 名を分ける
+[lib]
+name = "prediction_eval_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-sql = { version = "2", features = ["sqlite"] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "2"
+# 株価取得は必ず Rust 側で行う(CORS 回避)。同期 trait に合わせ blocking client を使う。
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls", "gzip"] }
+# 価格キャッシュ(§12)。同期 API で blocking provider と相性が良い。
+rusqlite = { version = "0.32", features = ["bundled"] }
+# CSV 取り込み(FR-1.1)。
+csv = "1"
+# CSV のエンコーディング判定/変換(Windows Excel の既定 SJIS=CP932 対応)。
+encoding_rs = "0.8"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
