@@ -49,6 +49,15 @@ cargo test -- --ignored    # ライブ Yahoo 取得 / 50 銘柄 E2E(ネット必
   - MSI インストーラ: `src-tauri/target/release/bundle/msi/prediction-eval_<version>_x64_en-US.msi`
 - 開発ビルド(`tauri dev`)の実行体: `src-tauri/target/debug/prediction-eval.exe`(dev サーバ前提・配布不可)。
 
+## リリース(GitHub Releases)
+`v*` タグを push すると、GitHub Actions が **Windows と macOS(ユニバーサル)** の成果物を自動ビルドし、Releases に下書きを作成します。手順は [`docs/release-guide.md`](docs/release-guide.md)。
+
+- **macOS は対応可能**(macOS 版は macOS ランナーでビルド)。ただし**未署名のため、初回は検疫属性の除去が必要**です:
+  ```sh
+  xattr -cr /Applications/*.app
+  ```
+- Windows は未署名のため SmartScreen 警告が出る場合があります(「詳細情報」→「実行」)。
+
 ## ディレクトリ構成
 ```
 src/                     Next.js(app/ components/ lib/invoke.ts 型付きラッパ)
