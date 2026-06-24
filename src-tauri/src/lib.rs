@@ -17,9 +17,8 @@ use crate::data::{CachedProvider, PriceCache, YahooProvider};
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        // 価格キャッシュ・予想・結果の永続化(仕様 §12, フロント側から利用)。
-        .plugin(tauri_plugin_sql::Builder::default().build())
         // CSV 取り込み/エクスポートのファイル選択ダイアログ。
+        // (価格キャッシュ・永続化は Rust 側 rusqlite で行うため tauri-plugin-sql は使わない)
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             // 価格キャッシュ(Rust 側 rusqlite)をアプリデータディレクトリに用意する。

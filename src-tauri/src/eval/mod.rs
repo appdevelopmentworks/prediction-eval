@@ -7,4 +7,4 @@ pub mod series;
 pub mod stats;
 
 pub use aggregate::aggregate;
-pub use evaluate::evaluate_one;
+pub use evaluate::{evaluate_one, evaluate_to_exit, END_DATE_HORIZON};

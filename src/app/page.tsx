@@ -113,8 +113,8 @@ export default function Home() {
       setError("先に CSV を取り込んでください。");
       return;
     }
-    if (horizons.length === 0) {
-      setError("ホライズンを 1 つ以上選んでください。");
+    if (horizons.length === 0 && !endDate) {
+      setError("ホライズンを 1 つ以上選ぶか、終了日を指定してください。");
       return;
     }
     setBusy(true);

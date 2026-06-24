@@ -1,19 +1,37 @@
-use chrono::Duration;
+use chrono::{Duration, NaiveDate};
 
 use super::{excursion, returns, series};
 use crate::model::{
     AppError, EvaluationConfig, EvaluationResult, HitRule, PriceBar, Prediction,
 };
 
-/// 1 銘柄 × 1 ホライズンを評価して `EvaluationResult` を組み立てる(§7.2/§7.3)。
+/// 終了日基準の結果を表す区分値(`EvaluationResult.horizon`)。固定ホライズン(日数)とは
+/// 衝突しないよう 0 を予約する。UI 側は 0 を「終了日」と表示する。
+pub const END_DATE_HORIZON: u32 = 0;
+
+/// 1 銘柄 × 1 ホライズンを評価する(§7.2/§7.3)。イグジットは `predicted_date + horizon`。
+pub fn evaluate_one(
+    pred: &Prediction,
+    horizon: u32,
+    bars: &[PriceBar],
+    bench_bars: Option<&[PriceBar]>,
+    config: &EvaluationConfig,
+) -> Result<EvaluationResult, AppError> {
+    let target = pred.predicted_date + Duration::days(horizon as i64);
+    evaluate_to_exit(pred, horizon, target, bars, bench_bars, config)
+}
+
+/// 1 銘柄を、指定した終点日 `exit_target` までで評価して `EvaluationResult` を組み立てる。
+/// `horizon` は結果に格納する区分ラベル(固定ホライズンなら日数、終了日指定なら `END_DATE_HORIZON`)。
 ///
 /// - `bars`: 当該銘柄の日足(predicted_date 以前を含み exit までを覆う)。日付昇順。
 /// - `bench_bars`: ベンチマーク指数の日足(任意)。`None` なら超過リターンは出さない。
 ///
 /// 各価格系列は §7.1 に従い使い分ける(リターン=adj_close、金額=split_adj_close)。
-pub fn evaluate_one(
+pub fn evaluate_to_exit(
     pred: &Prediction,
     horizon: u32,
+    exit_target: NaiveDate,
     bars: &[PriceBar],
     bench_bars: Option<&[PriceBar]>,
     config: &EvaluationConfig,
@@ -22,9 +40,8 @@ pub fn evaluate_one(
     let entry = series::bar_on_or_before(bars, pred.predicted_date)
         .ok_or_else(|| AppError::NoData(format!("{}: エントリー日に価格なし", pred.code)))?;
 
-    // イグジット: predicted_date + horizon 以前で最も近い取引日。
-    let target = pred.predicted_date + Duration::days(horizon as i64);
-    let exit = series::bar_on_or_before(bars, target)
+    // イグジット: 終点日以前で最も近い取引日。
+    let exit = series::bar_on_or_before(bars, exit_target)
         .ok_or_else(|| AppError::NoData(format!("{}: イグジット日に価格なし", pred.code)))?;
 
     let return_pct = returns::return_pct(entry.adj_close, exit.adj_close);
@@ -194,5 +211,37 @@ mod tests {
         .unwrap();
         assert!(r.excess_return_pct.unwrap() < 0.0);
         assert!(!r.direction_hit);
+    }
+
+    #[test]
+    fn evaluate_to_exit_uses_specified_end_date() {
+        // 終点を 2026-01-21(ホライズンではない任意日)にすると、その直近取引日 21 で評価。
+        let r = evaluate_to_exit(
+            &pred(Direction::Up),
+            END_DATE_HORIZON,
+            d("2026-01-21"),
+            &stock_bars(),
+            None,
+            &config(HitRule::BySign),
+        )
+        .unwrap();
+        assert_eq!(r.horizon, END_DATE_HORIZON);
+        assert_eq!(r.exit_date, d("2026-01-21"));
+        assert!((r.return_pct - 5.0).abs() < 1e-9); // (105-100)/100
+    }
+
+    #[test]
+    fn evaluate_to_exit_non_trading_end_date_falls_back() {
+        // 終点を日曜 2026-01-25 にしても、直近取引日 22 で評価。
+        let r = evaluate_to_exit(
+            &pred(Direction::Up),
+            END_DATE_HORIZON,
+            d("2026-01-25"),
+            &stock_bars(),
+            None,
+            &config(HitRule::BySign),
+        )
+        .unwrap();
+        assert_eq!(r.exit_date, d("2026-01-22"));
     }
 }

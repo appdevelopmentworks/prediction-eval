@@ -8,7 +8,7 @@
 - 会社四季報の業績予想評価(予想 vs 実績のサプライズ率)は手入力ベースのオプション機能(v1.1, 型のみ先置き)。
 
 ## 技術スタック
-Tauri 2 + Rust(backend)+ Next.js 16(static export)。価格取得は `reqwest`、永続化/キャッシュは SQLite(Rust 側 rusqlite + `tauri-plugin-sql`)。
+Tauri 2 + Rust(backend)+ Next.js 16(static export)。価格取得は `reqwest`、価格キャッシュは **Rust 側 rusqlite(SQLite)**。ファイル選択は `tauri-plugin-dialog`。
 
 > 株価取得は CORS 回避と UI ブロック回避のため**必ず Rust 側(Tauri command)**で行います。フロントから外部 API を直接叩きません。
 

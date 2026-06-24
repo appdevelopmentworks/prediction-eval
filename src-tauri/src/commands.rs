@@ -114,6 +114,22 @@ fn run_evaluation(
                 results.push(r);
             }
         }
+
+        // 終了日が指定されていれば、その日を終点とする結果も併せて出す(§7.2)。
+        if let Some(end) = config.end_date {
+            if end >= pred.predicted_date {
+                if let Ok(r) = eval::evaluate_to_exit(
+                    pred,
+                    eval::END_DATE_HORIZON,
+                    end,
+                    &bars,
+                    bench_bars.as_deref(),
+                    &config,
+                ) {
+                    results.push(r);
+                }
+            }
+        }
     }
 
     Ok(results)
